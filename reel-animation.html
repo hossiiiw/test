@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>نقشه راه پایتون — انیمیشن ریلز | وب هوش</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+        width: 100%; height: 100%;
+        background: #03040a;
+        overflow: hidden;
+        font-family: 'Vazirmatn', sans-serif;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer;
+    }
+
+    /* ================= STAGE (1080x1920) ================= */
+    .stage {
+        position: relative;
+        width: 1080px; height: 1920px;
+        flex-shrink: 0;
+        transform: scale(var(--s, 0.4));
+        transform-origin: center center;
+        overflow: hidden;
+        background:
+            radial-gradient(60% 40% at 50% 10%, rgba(108, 78, 252, 0.35) 0%, transparent 70%),
+            radial-gradient(50% 35% at 10% 92%, rgba(34, 210, 237, 0.18) 0%, transparent 70%),
+            #0A0F1F;
+        border-radius: 8px;
+        box-shadow: 0 40px 120px rgba(0,0,0,0.8);
+    }
+
+    /* grid overlay */
+    .grid {
+        position: absolute; inset: 0;
+        background-image:
+            linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+        background-size: 90px 90px;
+        mask-image: radial-gradient(circle at 50% 40%, black 25%, transparent 85%);
+        -webkit-mask-image: radial-gradient(circle at 50% 40%, black 25%, transparent 85%);
+        animation: gridBreathe 8s ease-in-out infinite;
+    }
+    @keyframes gridBreathe { 50% { opacity: 0.5; } }
+
+    /* progress bar */
+    .progress {
+        position: absolute; top: 0; left: 0; right: 0;
+        height: 10px; z-index: 60;
+        background: rgba(255,255,255,0.06);
+    }
+    .progress i {
+        display: block; height: 100%; width: 0;
+        background: linear-gradient(90deg, #6C4EFC, #22D2ED);
+        box-shadow: 0 0 18px rgba(34,210,237,0.7);
+    }
+    .stage.play .progress i { animation: progressFill 30s linear forwards; }
+    @keyframes progressFill { from { width: 0; } to { width: 100%; } }
+
+    /* floating particles + code tokens */
+    .particle, .token {
+        position: absolute;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0;
+    }
+    .stage.play .particle, .stage.play .token { animation: floatUp linear infinite; }
+    .particle { border-radius: 50%; }
+    .token {
+        font-family: 'Fira Code', monospace;
+        color: rgba(255,255,255,0.10);
+        font-weight: 600;
+    }
+    @keyframes floatUp {
+        0%   { transform: translateY(60px) rotate(0deg); opacity: 0; }
+        12%  { opacity: 1; }
+        85%  { opacity: 1; }
+        100% { transform: translateY(-260px) rotate(18deg); opacity: 0; }
+    }
+
+    /* ================= SCENES ================= */
+    .scene {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column;
+        align-items: center;
+        z-index: 10;
+    }
+
+    /* ---------- TITLE SCENE ---------- */
+    .scene-title {
+        justify-content: center;
+        padding: 80px 70px;
+        text-align: center;
+        transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+    .stage:not(.p1) .scene-title {
+        opacity: 0;
+        transform: scale(0.88) translateY(-40px);
+        pointer-events: none;
+    }
+
+    .big-logo {
+        width: 340px; height: 340px;
+        border-radius: 84px;
+        box-shadow: 0 24px 70px rgba(108,78,252,0.55);
+        opacity: 0;
+    }
+    .stage.play.p1 .big-logo { animation: logoPop 0.9s cubic-bezier(0.22,1.4,0.36,1) 0.15s forwards; }
+    @keyframes logoPop {
+        0% { opacity: 0; transform: scale(0.3) rotate(-12deg); }
+        100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .handle {
+        margin-top: 42px;
+        color: #22D2ED;
+        font-size: 46px; font-weight: 800;
+        letter-spacing: 5px;
+        direction: ltr;
+        opacity: 0;
+    }
+    .stage.play.p1 .handle { animation: riseIn 0.8s cubic-bezier(0.22,1,0.36,1) 0.6s forwards; }
+
+    .big-title {
+        margin-top: 40px;
+        font-size: 138px;
+        font-weight: 900;
+        line-height: 1.28;
+        color: #fff;
+        text-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+    .big-title .w {
+        display: inline-block;
+        opacity: 0;
+    }
+    .stage.play.p1 .big-title .w { animation: wordIn 0.85s cubic-bezier(0.22,1,0.36,1) forwards; }
+    .stage.play.p1 .big-title .w:nth-child(1) { animation-delay: 0.95s; }
+    .stage.play.p1 .big-title .w:nth-child(2) { animation-delay: 1.15s; }
+    .stage.play.p1 .big-title .w:nth-child(3) { animation-delay: 1.35s; }
+    .stage.play.p1 .big-title .w:nth-child(4) { animation-delay: 1.55s; }
+    @keyframes wordIn {
+        0% { opacity: 0; transform: translateY(110px) scale(0.8) rotate(3deg); filter: blur(18px); }
+        100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); filter: blur(0); }
+    }
+    .hl {
+        background: linear-gradient(120deg, #6C4EFC 0%, #22D2ED 100%);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .big-sub {
+        margin-top: 36px;
+        font-size: 50px; font-weight: 600;
+        color: rgba(255,255,255,0.75);
+        opacity: 0;
+    }
+    .stage.play.p1 .big-sub { animation: riseIn 0.8s cubic-bezier(0.22,1,0.36,1) 2.05s forwards; }
+
+    @keyframes riseIn {
+        0% { opacity: 0; transform: translateY(70px); filter: blur(10px); }
+        100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    .chips {
+        margin-top: 64px;
+        display: flex; flex-wrap: wrap;
+        justify-content: center;
+        gap: 24px;
+        max-width: 900px;
+    }
+    .chip {
+        padding: 22px 44px;
+        border-radius: 60px;
+        background: rgba(255,255,255,0.05);
+        border: 2px solid rgba(108,78,252,0.6);
+        font-size: 40px; font-weight: 700;
+        color: rgba(255,255,255,0.9);
+        opacity: 0;
+    }
+    .chip:nth-child(even) { border-color: rgba(34,210,237,0.6); }
+    .stage.play.p1 .chip { animation: chipPop 0.6s cubic-bezier(0.22,1.5,0.36,1) forwards; }
+    .stage.play.p1 .chip:nth-child(1) { animation-delay: 2.45s; }
+    .stage.play.p1 .chip:nth-child(2) { animation-delay: 2.60s; }
+    .stage.play.p1 .chip:nth-child(3) { animation-delay: 2.75s; }
+    .stage.play.p1 .chip:nth-child(4) { animation-delay: 2.90s; }
+    .stage.play.p1 .chip:nth-child(5) { animation-delay: 3.05s; }
+    .stage.play.p1 .chip:nth-child(6) { animation-delay: 3.20s; }
+    @keyframes chipPop {
+        0% { opacity: 0; transform: translateY(40px) scale(0.6); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ---------- STEPS SCENE ---------- */
+    .scene-steps {
+        padding: 56px 70px 34px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.55s ease 0.1s;
+        justify-content: flex-start;
+    }
+    .stage.p2 .scene-steps, .stage.p3 .scene-steps { opacity: 1; }
+
+    .mini-header {
+        display: flex; flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 26px;
+        opacity: 0;
+        transform: translateY(-50px);
+        transition: opacity 0.6s ease 0.15s, transform 0.6s cubic-bezier(0.22,1,0.36,1) 0.15s;
+    }
+    .stage.p2 .mini-header, .stage.p3 .mini-header {
+        opacity: 1; transform: translateY(0);
+    }
+    .mini-logo {
+        width: 122px; height: 122px;
+        border-radius: 32px;
+        box-shadow: 0 14px 40px rgba(108,78,252,0.5);
+    }
+    .mini-handle {
+        margin-top: 16px;
+        color: #22D2ED;
+        font-size: 30px; font-weight: 800;
+        letter-spacing: 3px; direction: ltr;
+    }
+    .mini-title {
+        margin-top: 12px;
+        font-size: 58px; font-weight: 900;
+        color: #fff; line-height: 1.3;
+    }
+    .mini-sub {
+        margin-top: 8px;
+        font-size: 30px; font-weight: 600;
+        color: rgba(255,255,255,0.7);
+    }
+
+    .cards {
+        width: 100%;
+        display: flex; flex-direction: column;
+        gap: 20px;
+    }
+    .card {
+        position: relative;
+        display: flex; align-items: flex-start;
+        gap: 28px;
+        background: rgba(255,255,255,0.045);
+        border: 2px solid rgba(255,255,255,0.10);
+        border-radius: 30px;
+        padding: 21px 32px;
+        opacity: 0;
+        transform: translateX(170px);
+        transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+        overflow: hidden;
+    }
+    .card::after { /* right accent bar */
+        content: '';
+        position: absolute; top: 0; right: 0; bottom: 0;
+        width: 14px;
+        background: #6C4EFC;
+        transform: scaleY(0);
+        transform-origin: top;
+    }
+    .card:nth-child(even)::after { background: #22D2ED; }
+    .card.show {
+        animation: cardIn 0.85s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    .card.show::after { animation: barIn 0.65s cubic-bezier(0.22,1,0.36,1) 0.2s forwards; }
+    @keyframes cardIn {
+        0% { opacity: 0; transform: translateX(170px); }
+        100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes barIn { to { transform: scaleY(1); } }
+    .card.active {
+        background: rgba(108,78,252,0.14);
+        border-color: rgba(108,78,252,0.65);
+        box-shadow: 0 0 44px rgba(108,78,252,0.35);
+    }
+    .card:nth-child(even).active {
+        background: rgba(34,210,237,0.11);
+        border-color: rgba(34,210,237,0.6);
+        box-shadow: 0 0 44px rgba(34,210,237,0.3);
+    }
+
+    .num {
+        min-width: 76px; height: 76px;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #6C4EFC, #8B73FF);
+        color: #fff;
+        font-size: 40px; font-weight: 900;
+        border-radius: 20px;
+        flex-shrink: 0;
+        opacity: 0;
+        transform: scale(0);
+    }
+    .card:nth-child(even) .num { background: linear-gradient(135deg, #22D2ED, #4EE0F7); color: #06121a; }
+    .card.show .num { animation: numPop 0.55s cubic-bezier(0.22,1.6,0.36,1) 0.30s forwards; }
+    @keyframes numPop {
+        0% { opacity: 0; transform: scale(0) rotate(-30deg); }
+        100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    .card-body { flex: 1; opacity: 0; }
+    .card.show .card-body { animation: riseIn 0.7s cubic-bezier(0.22,1,0.36,1) 0.45s forwards; }
+    .card-t {
+        font-size: 44px; font-weight: 800;
+        color: #fff; line-height: 1.35;
+    }
+    .card-d {
+        margin-top: 6px;
+        font-size: 28px; font-weight: 400;
+        color: rgba(255,255,255,0.62);
+        line-height: 1.55;
+    }
+
+    /* ---------- FINAL FOOTER ---------- */
+    .footer {
+        position: absolute;
+        bottom: 48px; left: 0; right: 0;
+        text-align: center;
+        font-size: 38px; font-weight: 800;
+        color: rgba(255,255,255,0.6);
+        letter-spacing: 2px;
+        opacity: 0;
+        transform: translateY(50px);
+        z-index: 30;
+        transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22,1,0.36,1);
+    }
+    .footer b { color: #22D2ED; }
+    .stage.p3 .footer { opacity: 1; transform: translateY(0); }
+
+    .stage.p3 {
+        animation: finalGlow 1.4s ease-in-out;
+    }
+    @keyframes finalGlow {
+        0% { filter: brightness(1); }
+        35% { filter: brightness(1.28); }
+        100% { filter: brightness(1); }
+    }
+
+    /* hint (hidden while recording-friendly: only shows before play) */
+    .hint {
+        position: absolute; bottom: 20px; left: 0; right: 0;
+        text-align: center; z-index: 70;
+        color: rgba(255,255,255,0.35);
+        font-size: 22px;
+        opacity: 1;
+        transition: opacity 0.4s;
+    }
+    .stage.play .hint { opacity: 0; }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+    <div class="grid"></div>
+    <div class="progress"><i></i></div>
+
+    <!-- ===== TITLE SCENE ===== -->
+    <div class="scene scene-title">
+        <img class="big-logo" src="logo-transparent.png" alt="وب هوش">
+        <div class="handle">@webhoosh.ai</div>
+        <h1 class="big-title">
+            <span class="w">نقشه</span> <span class="w">راه</span><br>
+            <span class="w">یادگیری</span> <span class="w hl">پایتون</span>
+        </h1>
+        <div class="big-sub">از مبانی تا پروژه نهایی — در ۶ قدم</div>
+        <div class="chips">
+            <span class="chip">مبانی</span>
+            <span class="chip">شی‌گرایی</span>
+            <span class="chip">کتابخانه استاندارد</span>
+            <span class="chip">API و دیتابیس</span>
+            <span class="chip">توسعه وب</span>
+            <span class="chip">ابزارها</span>
+        </div>
+    </div>
+
+    <!-- ===== STEPS SCENE ===== -->
+    <div class="scene scene-steps">
+        <div class="mini-header">
+            <img class="mini-logo" src="logo-transparent.png" alt="وب هوش">
+            <div class="mini-handle">@webhoosh.ai</div>
+            <div class="mini-title">نقشه راه یادگیری <span class="hl">پایتون</span></div>
+            <div class="mini-sub">از مبانی تا پروژه نهایی — در ۶ قدم</div>
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <div class="num">۱</div>
+                <div class="card-body">
+                    <div class="card-t">مبانی پایتون</div>
+                    <div class="card-d">متغیرها و انواع داده، شرط‌ها و حلقه‌ها، توابع و لیست‌ها؛ اولین قدم برای نوشتن برنامه‌های کاربردی</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="num">۲</div>
+                <div class="card-body">
+                    <div class="card-t">شی‌گرایی (OOP)</div>
+                    <div class="card-d">کلاس و شیء، ارث‌بری، چندوجهی و دکوراتورها برای ساخت کد ماژولار و قابل استفاده مجدد</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="num">۳</div>
+                <div class="card-body">
+                    <div class="card-t">کتابخانه استاندارد</div>
+                    <div class="card-d">مدیریت فایل با os و pathlib، کار با JSON و datetime، ماژول‌نویسی و بسته‌بندی پروژه</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="num">۴</div>
+                <div class="card-body">
+                    <div class="card-t">اتصال به داده و API</div>
+                    <div class="card-d">درخواست HTTP با requests، کار با دیتابیس SQLite و PostgreSQL، خواندن و پردازش داده‌ها</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="num">۵</div>
+                <div class="card-body">
+                    <div class="card-t">توسعه وب با پایتون</div>
+                    <div class="card-d">ساخت API با Flask و FastAPI، قالب‌های HTML، احراز هویت و استقرار روی سرور</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="num">۶</div>
+                <div class="card-body">
+                    <div class="card-t">ابزارهای حرفه‌ای</div>
+                    <div class="card-d">Git، تست‌نویسی با pytest، دیباگ و مستندسازی؛ در نهایت ساخت پروژه نهایی برای رزومه</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">وب هوش | <b>webhoosh.ai</b></div>
+    <div class="hint">برای شروع، کلیک کنید</div>
+</div>
+
+<script>
+    const stage = document.getElementById('stage');
+    const cards = Array.from(document.querySelectorAll('.card'));
+    const TOTAL = 30000; // ms — full loop duration (30s, comfortable for reading + voiceover)
+    let timers = [];
+
+    /* ---------- responsive scaling ---------- */
+    function fit() {
+        const s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920) * 0.96;
+        stage.style.setProperty('--s', s);
+    }
+    window.addEventListener('resize', fit);
+    fit();
+
+    /* ---------- decorative particles & code tokens ---------- */
+    (function decorate() {
+        const colors = ['#6C4EFC', '#22D2ED', '#8B73FF', '#ffffff'];
+        for (let i = 0; i < 18; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = 6 + Math.random() * 14;
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            p.style.left = (Math.random() * 100) + '%';
+            p.style.top = (20 + Math.random() * 75) + '%';
+            p.style.background = colors[i % colors.length];
+            p.style.opacity = 0;
+            p.style.animationDuration = (7 + Math.random() * 9) + 's';
+            p.style.animationDelay = (Math.random() * 8) + 's';
+            stage.appendChild(p);
+        }
+        const tokens = ['def', 'import', '()', '[]', '=>', '{}', 'class', 'py', 'for', 'if'];
+        for (let i = 0; i < 10; i++) {
+            const t = document.createElement('div');
+            t.className = 'token';
+            t.textContent = tokens[i % tokens.length];
+            t.style.left = (Math.random() * 88 + 3) + '%';
+            t.style.top = (25 + Math.random() * 68) + '%';
+            t.style.fontSize = (34 + Math.random() * 40) + 'px';
+            t.style.animationDuration = (10 + Math.random() * 10) + 's';
+            t.style.animationDelay = (Math.random() * 10) + 's';
+            stage.appendChild(t);
+        }
+    })();
+
+    /* ---------- timeline ---------- */
+    function schedule(ms, fn) { timers.push(setTimeout(fn, ms)); }
+
+    function play() {
+        timers.forEach(clearTimeout);
+        timers = [];
+        cards.forEach(c => { c.className = 'card'; });
+        stage.className = 'stage';
+        void stage.offsetWidth; // reflow — restart CSS animations
+        stage.classList.add('play', 'p1');
+
+        // title -> steps
+        schedule(5500, () => {
+            stage.classList.remove('p1');
+            stage.classList.add('p2');
+        });
+
+        // one card every 3.5s — slow enough to read + voiceover
+        cards.forEach((card, i) => {
+            schedule(6000 + i * 3500, () => {
+                cards.forEach(c => c.classList.remove('active'));
+                card.classList.add('show', 'active');
+            });
+        });
+
+        // all cards in -> final hold
+        schedule(24500, () => {
+            cards.forEach(c => c.classList.remove('active'));
+            stage.classList.add('p3');
+        });
+
+        // loop
+        schedule(TOTAL, play);
+    }
+
+    /* click / space to (re)start */
+    document.body.addEventListener('click', play);
+    document.body.addEventListener('keydown', e => {
+        if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); play(); }
+    });
+
+    /* auto-start once fonts are ready */
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => setTimeout(play, 300));
+    } else {
+        window.addEventListener('load', () => setTimeout(play, 300));
+    }
+</script>
+</body>
+</html>

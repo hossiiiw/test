@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Python Roadmap — Start Frame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+        background: #0A0F1F;
+        font-family: 'Vazirmatn', sans-serif;
+    }
+    .frame {
+        position: relative;
+        width: 100vw;
+        aspect-ratio: 9 / 16;
+        overflow: hidden;
+        background:
+            radial-gradient(60% 40% at 50% 8%, rgba(108, 78, 252, 0.32) 0%, transparent 70%),
+            radial-gradient(50% 35% at 12% 92%, rgba(34, 210, 237, 0.20) 0%, transparent 70%),
+            #0A0F1F;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 4vw 5vw 3.5vw;
+        text-align: center;
+    }
+    .frame::before {
+        content: '';
+        position: absolute; inset: 0;
+        background-image:
+            linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+        background-size: 8vw 8vw;
+        mask-image: radial-gradient(circle at 50% 40%, black 30%, transparent 85%);
+        -webkit-mask-image: radial-gradient(circle at 50% 40%, black 30%, transparent 85%);
+    }
+    .logo {
+        width: 16vw;
+        height: 16vw;
+        border-radius: 4vw;
+        margin-top: 0.5vw;
+        box-shadow: 0 1.5vw 5vw rgba(108, 78, 252, 0.45);
+        position: relative;
+        z-index: 2;
+    }
+    .handle {
+        margin-top: 2vw;
+        color: #22D2ED;
+        font-size: 2.7vw;
+        font-weight: 700;
+        letter-spacing: 0.3vw;
+        direction: ltr;
+        position: relative; z-index: 2;
+    }
+    h1 {
+        margin-top: 2vw;
+        font-size: 7vw;
+        font-weight: 900;
+        line-height: 1.28;
+        color: #FFFFFF;
+        position: relative; z-index: 2;
+        text-shadow: 0 0.5vw 2vw rgba(0,0,0,0.4);
+    }
+    h1 .hl {
+        background: linear-gradient(120deg, #6C4EFC 0%, #22D2ED 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .sub {
+        margin-top: 1.5vw;
+        font-size: 3vw;
+        font-weight: 600;
+        color: rgba(255,255,255,0.72);
+        position: relative; z-index: 2;
+    }
+    .roadmap {
+        position: relative; z-index: 2;
+        margin-top: 2.5vw;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 1.4vw;
+    }
+    .step {
+        display: flex;
+        align-items: flex-start;
+        gap: 2.4vw;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.10);
+        border-right: 1.1vw solid #6C4EFC;
+        border-radius: 2.6vw;
+        padding: 1.9vw 2.8vw;
+        text-align: right;
+    }
+    .step:nth-child(even) { border-right-color: #22D2ED; }
+    .num {
+        min-width: 5.6vw; height: 5.6vw;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #6C4EFC, #8B73FF);
+        color: #fff; font-weight: 900; font-size: 3vw;
+        border-radius: 1.6vw;
+        flex-shrink: 0;
+        margin-top: 0.3vw;
+    }
+    .step:nth-child(even) .num { background: linear-gradient(135deg, #22D2ED, #4EE0F7); color: #06121a; }
+    .txt { font-size: 3.3vw; font-weight: 700; color: #fff; line-height: 1.35; }
+    .txt small {
+        display: block;
+        font-size: 2.35vw;
+        font-weight: 400;
+        color: rgba(255,255,255,0.58);
+        margin-top: 0.6vw;
+        line-height: 1.55;
+    }
+    .footer {
+        position: relative; z-index: 2;
+        margin-top: auto;
+        padding-top: 2.5vw;
+        font-size: 2.8vw; font-weight: 700;
+        color: rgba(255,255,255,0.55);
+        letter-spacing: 0.2vw;
+    }
+    .footer b { color: #22D2ED; }
+</style>
+</head>
+<body>
+    <div class="frame">
+        <img class="logo" src="logo-transparent.png" alt="webhoosh">
+        <div class="handle">@webhoosh.ai</div>
+        <h1>نقشه راه<br>یادگیری <span class="hl">پایتون</span></h1>
+        <div class="sub">از مبانی تا پروژه نهایی — در ۶ قدم</div>
+
+        <div class="roadmap">
+            <div class="step">
+                <div class="num">۱</div>
+                <div class="txt">مبانی پایتون
+                    <small>متغیرها و انواع داده، شرط‌ها و حلقه‌ها، توابع و لیست‌ها؛ اولین قدم برای نوشتن برنامه‌های کاربردی</small>
+                </div>
+            </div>
+            <div class="step">
+                <div class="num">۲</div>
+                <div class="txt">شی‌گرایی (OOP)
+                    <small>کلاس و شیء، ارث‌بری، چندوجهی و دکوراتورها برای ساخت کد ماژولار و قابل استفاده مجدد</small>
+                </div>
+            </div>
+            <div class="step">
+                <div class="num">۳</div>
+                <div class="txt">کتابخانه استاندارد
+                    <small>مدیریت فایل با os و pathlib، کار با JSON و datetime، ماژول‌نویسی و بسته‌بندی پروژه</small>
+                </div>
+            </div>
+            <div class="step">
+                <div class="num">۴</div>
+                <div class="txt">اتصال به داده و API
+                    <small>درخواست HTTP با requests، کار با دیتابیس SQLite و PostgreSQL، خواندن و پردازش داده‌ها</small>
+                </div>
+            </div>
+            <div class="step">
+                <div class="num">۵</div>
+                <div class="txt">توسعه وب با پایتون
+                    <small>ساخت API با Flask و FastAPI، قالب‌های HTML، احراز هویت و استقرار روی سرور</small>
+                </div>
+            </div>
+            <div class="step">
+                <div class="num">۶</div>
+                <div class="txt">ابزارهای حرفه‌ای
+                    <small>Git، تست‌نویسی با pytest، دیباگ و مستندسازی؛ در نهایت ساخت پروژه نهایی برای رزومه</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">وب هوش | <b>webhoosh.ai</b></div>
+    </div>
+</body>
+</html>
